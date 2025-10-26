@@ -99,9 +99,35 @@
       height: 85px;
       font-size: 18px;
     }
-    @media (min-width: 768px) {
+    /* タッチデバイスではボタンを表示、マウスデバイスでは非表示 */
+    @media (pointer: fine) {
       .touch-control {
         display: none;
+      }
+    }
+
+    /* 横画面用のレイアウト調整 */
+    @media (orientation: landscape) {
+      .touch-control.left {
+        bottom: 15px;
+        left: 15px;
+        width: 65px;
+        height: 65px;
+        font-size: 32px;
+      }
+      .touch-control.right {
+        bottom: 15px;
+        left: 95px;
+        width: 65px;
+        height: 65px;
+        font-size: 32px;
+      }
+      .touch-control.jump {
+        bottom: 15px;
+        right: 15px;
+        width: 75px;
+        height: 75px;
+        font-size: 16px;
       }
     }
   </style>
@@ -115,6 +141,6 @@
   <div class="touch-control jump" id="btn-jump">JUMP</div>
 
   <script src="https://unpkg.com/phaser@3.80.0/dist/phaser.min.js"></script>
-  <script src="main.js"></script>
+  <script src="main.js?v=hq-texture"></script>
 </body>
 </html>

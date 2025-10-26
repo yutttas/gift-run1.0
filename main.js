@@ -378,12 +378,22 @@ class Play extends Phaser.Scene{
     const srcTex = hasStand ? this.textures.get('hero_stand').getSourceImage()
       : (this.textures.exists('hero_single_snake') ? this.textures.get('hero_single_snake').getSourceImage()
         : this.textures.get('hero_single_kebab').getSourceImage());
-    const TARGET_H=(cfg.heroTargetHeight||110);
+    // heroをマリオくらいのサイズに（元のサイズの2.8倍 = 3.5 × 0.8）
+    const TARGET_H = (cfg.heroTargetHeight||40) * 0.75 * 1.15 * 2.8;
     this.avatarBaseScale = TARGET_H/srcTex.height;
 
     const initialKey = hasStand ? 'hero_stand'
       : (this.textures.exists('hero_single_snake') ? 'hero_single_snake' : 'hero_single_kebab');
     this.hero=this.add.image(0,0,initialKey).setOrigin(0.5,1).setScale(this.avatarBaseScale);
+
+    // 画質向上: テクスチャのスムージングを有効化
+    if(this.hero.texture && this.hero.texture.source && this.hero.texture.source[0]){
+      const source = this.hero.texture.source[0];
+      if(source.glTexture){
+        this.textures.get(initialKey).setFilter(Phaser.Textures.FilterMode.LINEAR);
+      }
+    }
+
     this.player.add(this.hero);
     this.heroFootOffset=0;
 
@@ -397,7 +407,16 @@ class Play extends Phaser.Scene{
     this.runKeys=['hero_run_a','hero_run_b'];
     this.runIndex=0; this.animTimer=0; this.animInterval=0.12;
     this.currentKey=initialKey;
-    this.setHeroKey=(k)=>{ if(k!==this.currentKey){ this.hero.setTexture(k); this.currentKey=k; } };
+    this.setHeroKey=(k)=>{
+      if(k!==this.currentKey){
+        this.hero.setTexture(k);
+        // テクスチャ切り替え時もスムージングを適用
+        if(this.textures.exists(k)){
+          this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
+        }
+        this.currentKey=k;
+      }
+    };
 
     // physics/input
     this.vx=0; this.vy=0;
@@ -503,9 +522,9 @@ class Play extends Phaser.Scene{
     const gk=gks.find(k=>this.textures.exists(k));
     if(gk){
       const src=this.textures.get(gk).getSourceImage();
-      // 主人公と同じサイズにする
-      const heroHeight = (cfg.heroTargetHeight||110);
-      const goalTargetH = heroHeight * 0.75;
+      // goalをheroと同じサイズに（2.8倍）
+      const heroHeight = (cfg.heroTargetHeight||40);
+      const goalTargetH = heroHeight * 0.75 * 1.15 * 2.8;
       const scale=goalTargetH/src.height;
 
       // 足先が「this.groundY」にしっかり接地するように配置
@@ -665,8 +684,8 @@ class Play extends Phaser.Scene{
       this.touchJump = false; // タッチジャンプは1回だけ
     }
 
-    // 物理
-    const pw=40, ph=100;
+    // 物理（heroが2.8倍なので当たり判定も2.8倍）
+    const pw=112, ph=280;
     const aabb=(x,y)=>({x:x-pw/2,y:y-ph,w:pw,h:ph});
     const hit=(A,B)=>!(A.x+A.w<=B.x||A.x>=B.x+B.w||A.y+A.h<=B.y||A.y>=B.y+B.h);
 
@@ -906,7 +925,7 @@ new Phaser.Game({
     width: GAME_W,
     height: GAME_H,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    resolution: Math.min(window.devicePixelRatio || 1, 2)
+    resolution: window.devicePixelRatio || 1
   },
   render: {
     antialias: true,
